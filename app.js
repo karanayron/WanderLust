@@ -121,9 +121,13 @@ app.listen(PORT, "0.0.0.0", () => {
 });
 
 } catch (err) {
-    console.error("Application startup failed:", err);
+    console.error("Application startup failed:", err.message);
+    if (err.reason?.servers) {
+        for (const [host, s] of err.reason.servers) {
+            console.error(host, "->", s.error?.message || "no error recorded");
+        }
+    }
     process.exit(1);
-}
 }
 
 startServer();
