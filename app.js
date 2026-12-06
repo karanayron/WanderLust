@@ -114,20 +114,21 @@ async function startServer() {
 
         // Start listening
      // Start listening
-const PORT = process.env.PORT || 4000;
+        // Start listening
+        const PORT = process.env.PORT || 4000;
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`WanderLust server listening on port ${PORT}`);
-});
-
-} catch (err) {
-    console.error("Application startup failed:", err.message);
-    if (err.reason?.servers) {
-        for (const [host, s] of err.reason.servers) {
-            console.error(host, "->", s.error?.message || "no error recorded");
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`WanderLust server listening on port ${PORT}`);
+        });
+    } catch (err) {
+        console.error("Application startup failed:", err.message);
+        if (err.reason?.servers) {
+            for (const [host, s] of err.reason.servers) {
+                console.error(host, "->", s.error?.message || "no error recorded");
+            }
         }
+        process.exit(1);
     }
-    process.exit(1);
 }
 
 startServer();
