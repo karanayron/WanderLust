@@ -113,16 +113,17 @@ async function startServer() {
         app.use("/", userRouter);
 
         // Start listening
-        const PORT = process.env.PORT || 4000;
+     // Start listening
+const PORT = process.env.PORT || 4000;
 
-        app.listen(PORT, () => {
-            console.log(`WanderLust server listening on port ${PORT}`);
-        });
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`WanderLust server listening on port ${PORT}`);
+});
 
-    } catch (err) {
-        console.error("Application startup failed:", err.message);
-        process.exit(1);
-    }
+} catch (err) {
+    console.error("Application startup failed:", err);
+    process.exit(1);
+}
 }
 
 startServer();
