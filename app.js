@@ -52,6 +52,18 @@ passport.deserializeUser(User.deserializeUser());
 // Start server only after database connection
 async function startServer() {
     try {
+        async function startServer() {
+    try {
+        // TEMPORARY: find out which IP Render connects from
+        try {
+            const ip = await (await fetch("https://api.ipify.org")).text();
+            console.log("Render outbound IP:", ip);
+        } catch (e) {
+            console.log("IP lookup failed:", e.message);
+        }
+
+        // Connect to MongoDB
+        await mongoose.connect(dbUrl, { serverSelectionTimeoutMS: 10000 });
         // Connect to MongoDB
         await mongoose.connect(dbUrl);
 
