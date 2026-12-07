@@ -1,4 +1,3 @@
-
 // Load environment variables
 require("dotenv").config();
 
@@ -22,6 +21,7 @@ const Listing = require("./models/listing.js");
 const listingRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
+const chatRouter = require("./routes/chat.js");
 
 const dbUrl = process.env.ATLASDB_URL;
 
@@ -40,6 +40,7 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "public")));
@@ -52,8 +53,6 @@ passport.deserializeUser(User.deserializeUser());
 // Start server only after database connection
 async function startServer() {
     try {
-        async function startServer() {
-    try {
         // TEMPORARY: find out which IP Render connects from
         try {
             const ip = await (await fetch("https://api.ipify.org")).text();
@@ -64,9 +63,6 @@ async function startServer() {
 
         // Connect to MongoDB
         await mongoose.connect(dbUrl, { serverSelectionTimeoutMS: 10000 });
-        // Connect to MongoDB
-        await mongoose.connect(dbUrl);
-
         console.log("Connected to MongoDB Atlas");
 
         // Configure MongoDB session store
@@ -119,13 +115,14 @@ async function startServer() {
             }
         });
 
+        // Chat route (needs session + passport above)
+        app.use("/", chatRouter);
+
         // Application routes
         app.use("/listings", listingRouter);
         app.use("/listings/:id/reviews", reviewsRouter);
         app.use("/", userRouter);
 
-        // Start listening
-     // Start listening
         // Start listening
         const PORT = process.env.PORT || 4000;
 
