@@ -31,6 +31,52 @@
         </form>
     </div>
     <% } %>
+
+    <% if(currUser) { %>
+    <div class="col-6 offset-3 mt-3 mb-3" id="chat">
+        <h5>Ask about this listing</h5>
+        <div id="chat-log" style="max-height:220px; overflow-y:auto;"></div>
+        <form id="chat-form" class="d-flex gap-2 mt-2">
+            <input id="chat-q" class="form-control" maxlength="300" placeholder="Is there wifi?" required>
+            <button class="btn btn-dark">Ask</button>
+        </form>
+    </div>
+    <script>
+    (function () {
+        var chatForm = document.getElementById("chat-form");
+        var chatLog = document.getElementById("chat-log");
+        function addLine(text, small) {
+            var p = document.createElement("p");
+            p.textContent = text;
+            if (small) { p.style.fontSize = "0.8rem"; p.style.opacity = "0.7"; }
+            chatLog.appendChild(p);
+            chatLog.scrollTop = chatLog.scrollHeight;
+        }
+        chatForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            var input = document.getElementById("chat-q");
+            var q = input.value.trim();
+            if (!q) return;
+            addLine("You: " + q);
+            input.value = "";
+            try {
+                var res = await fetch("/listings/<%= listing._id %>/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: q }),
+                });
+                var data = await res.json();
+                if (!res.ok) return addLine(data.error || "Something went wrong.");
+                addLine("Assistant: " + data.answer);
+                addLine(data.cached ? "cached, 0 tokens" : "tier " + data.tier + " | " + data.tokens_in + " in, " + data.tokens_out + " out", true);
+            } catch (err) {
+                addLine("Could not reach the server.");
+            }
+        });
+    })();
+    </script>
+    <% } %>
+
     <% if(currUser) { %>
     <div class="col-8 offset-3 mb-3">
         <hr>
